@@ -19,9 +19,19 @@ Crystall is a fast Minecraft: Java Edition launcher for iPhone and iPad.
 - JIT enabled when you launch the game (for example with StikDebug, AltStore/AltServer or TrollStore). Without JIT, Java runs far too slowly to play.
 
 ## Install
-1. Open the [Actions tab](https://github.com/Nichtpio1/crystall-ios/actions/workflows/build.yml) and click the newest green build.
-2. Scroll down to **Artifacts** and download **crystall-ios-ipa**. It's a zip; take the `.ipa` file out of it.
-3. Open the `.ipa` in AltStore, SideStore or TrollStore to install it.
+Crystall is in **beta**: expect bugs, and keep a backup of worlds you care about.
+
+**SideStore / AltStore (gets updates):** add this source, then install Crystall from it:
+```
+https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json
+```
+
+**Or download it yourself:** take `Crystall.ipa` from the newest [release](https://github.com/Nichtpio1/crystall-ios/releases)
+and open it in SideStore, AltStore or TrollStore. `Crystall-with-Java.ipa` has every Java built in
+for playing offline from the start; the small one downloads each Java once, the first time it's needed.
+
+Builds of every change (not releases) are in the [Actions tab](https://github.com/Nichtpio1/crystall-ios/actions/workflows/build.yml)
+under **Artifacts** (sign-in needed).
 
 ## Building it yourself
 Every push to this repository builds a new `.ipa` on GitHub's free macOS machines
