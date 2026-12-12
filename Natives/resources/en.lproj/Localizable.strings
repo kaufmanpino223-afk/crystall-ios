@@ -174,6 +174,17 @@
 "preference.title.wallpaper-nebula" = "Nebula";
 "preference.title.wallpaper-silk" = "Silk";
 "preference.title.wallpaper-overworld" = "Overworld";
+"crystall.shortcut.add" = "Add to Home Screen…";
+"crystall.shortcut.add.short" = "Home Screen";
+"crystall.shortcut.edit" = "Edit";
+"crystall.shortcut.open" = "What should the icon open?";
+"crystall.shortcut.open.message" = "A world opens straight away on Minecraft 1.20 and newer.";
+"crystall.shortcut.instance" = "%@ (title screen)";
+"crystall.shortcut.look" = "Icon look";
+"crystall.shortcut.profile.description" = "Adds a Home Screen icon that starts Crystall. It contains nothing else and can be removed any time.";
+"crystall.shortcut.steps.title" = "Almost there";
+"crystall.shortcut.steps" = "Open the saved file in the Files app, then go to Settings › Profile Downloaded and tap Install. The icon appears on your Home Screen.\n\nYou can also copy the link and use it in the Shortcuts app with “Open URLs”.";
+"crystall.shortcut.copy_link" = "Copy link";
 "preference.language.restart" = "Some screens switch to the new language only after you restart Crystall.";
 "preference.title.hidden_sidebar" = "Hide main menu sidebar by default";
 "preference.detail.hidden_sidebar" = "Allows you to hide the sidebar on the main menu by default and when rotating.";

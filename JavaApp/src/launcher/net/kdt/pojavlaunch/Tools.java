@@ -138,6 +138,15 @@ public final class Tools {
             ), varArgMap
         );
         // Tools.dialogOnUiThread(this, "Result args", Arrays.asList(argsFromJson).toString());
+        // A Home Screen shortcut for a world: straight into it (Minecraft 1.20 and newer; older
+        // versions skip the unknown option and open the title screen)
+        String quickPlay = System.getenv("CRYSTALL_QUICKPLAY");
+        if (quickPlay != null && !quickPlay.isEmpty() && versionInfo.arguments != null) {
+            String[] withWorld = Arrays.copyOf(argsFromJson, argsFromJson.length + 2);
+            withWorld[argsFromJson.length] = "--quickPlaySingleplayer";
+            withWorld[argsFromJson.length + 1] = quickPlay;
+            return withWorld;
+        }
         return argsFromJson;
     }
 

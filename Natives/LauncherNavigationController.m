@@ -565,6 +565,11 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     [self performInstallOrShowDetails:playButton];
 }
 
+- (BOOL)readyToPlay {
+    id playButton = self.buttonInstall ?: (id)self.buttonInstallItem;
+    return self.task == nil && self.versionTextField.enabled && [playButton isEnabled] && PLProfiles.current.profiles.count > 0;
+}
+
 - (void)selectProfileNamed:(NSString *)name {
     NSUInteger row = [PLProfiles.current.profiles.allKeys indexOfObject:name];
     if (row == NSNotFound || !self.versionTextField.enabled) return;

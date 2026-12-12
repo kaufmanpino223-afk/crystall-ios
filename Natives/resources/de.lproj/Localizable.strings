@@ -162,6 +162,17 @@
 "preference.title.wallpaper-nebula" = "Nebel";
 "preference.title.wallpaper-silk" = "Seide";
 "preference.title.wallpaper-overworld" = "Oberwelt";
+"crystall.shortcut.add" = "Zum Home-Bildschirm…";
+"crystall.shortcut.add.short" = "Home-Bildschirm";
+"crystall.shortcut.edit" = "Bearbeiten";
+"crystall.shortcut.open" = "Was soll das Symbol öffnen?";
+"crystall.shortcut.open.message" = "Eine Welt startet direkt ab Minecraft 1.20.";
+"crystall.shortcut.instance" = "%@ (Titelbildschirm)";
+"crystall.shortcut.look" = "Aussehen des Symbols";
+"crystall.shortcut.profile.description" = "Fügt ein Symbol zum Home-Bildschirm hinzu, das Crystall startet. Es enthält sonst nichts und kann jederzeit entfernt werden.";
+"crystall.shortcut.steps.title" = "Fast geschafft";
+"crystall.shortcut.steps" = "Öffne die gespeicherte Datei in der Dateien-App, dann Einstellungen › Profil geladen und tippe auf Installieren. Das Symbol erscheint auf deinem Home-Bildschirm.\n\nDu kannst auch den Link kopieren und ihn in der Kurzbefehle-App mit „URLs öffnen“ nutzen.";
+"crystall.shortcut.copy_link" = "Link kopieren";
 "preference.language.restart" = "Manche Bildschirme wechseln erst zur neuen Sprache, wenn du Crystall neu startest.";
 "preference.title.hidden_sidebar" = "Hauptmenü-Sidebar standardmäßig ausblenden";
 "preference.detail.hidden_sidebar" = "Ermöglicht es dir, die Sidebar im Hauptmenü standardmäßig und beim Drehen auf iOS 14+ auszublenden.";

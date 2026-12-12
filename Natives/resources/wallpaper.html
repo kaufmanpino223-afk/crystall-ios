@@ -140,7 +140,11 @@
     ] }
   };
 
-  var name = (new URLSearchParams(location.search).get("w") || "aurora").toLowerCase();
+  var query = new URLSearchParams(location.search);
+  var name = (query.get("w") || "aurora").toLowerCase();
+  // ?icon=1: a sharp still frame for a Home Screen icon (wallpaper.snapshot())
+  var forIcon = query.get("icon") === "1";
+  if (forIcon) for (var k in SCENES) SCENES[k].scale = 1;
   var canvas = document.getElementById("c");
   var still = matchMedia("(prefers-reduced-motion: reduce)");
   var draw = name === "overworld" ? overworld(canvas) : shaderScene(canvas, SCENES[name] || SCENES.aurora);
@@ -453,7 +457,7 @@
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
     }
 
-    var dpr = Math.min(devicePixelRatio || 1, 1.5);
+    var dpr = forIcon ? 1.5 : Math.min(devicePixelRatio || 1, 1.5);
     return function (t) {
       var w = Math.max(1, Math.round(innerWidth * dpr)), h = Math.max(1, Math.round(innerHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -516,7 +520,10 @@
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
   // The launcher pauses it while a game runs or the app is in the background
-  window.wallpaper = { pause: pause, resume: resume };
+  window.wallpaper = { pause: pause, resume: resume, snapshot: function () {
+    draw(offset + ({ overworld: 14, aurora: 6, nebula: 0, silk: 3 }[name] || 0));
+    return canvas.toDataURL("image/png");
+  } };
   document.addEventListener("visibilitychange", function () { document.hidden ? pause() : resume(); });
   resume();
 })();

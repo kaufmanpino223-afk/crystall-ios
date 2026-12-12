@@ -16,5 +16,7 @@ NSMutableArray<NSDictionary *> *localVersionList, *remoteVersionList;
 // Used by the Home page
 - (void)playFromHome;
 - (void)selectProfileNamed:(NSString *)name;
+// Profiles are loaded and nothing is downloading or starting (used by Home Screen shortcuts)
+- (BOOL)readyToPlay;
 
 @end

@@ -1,4 +1,5 @@
 #import "SceneDelegate.h"
+#import "CrystallShortcuts.h"
 #import "ios_uikit_bridge.h"
 #import "utils.h"
 
@@ -24,6 +25,17 @@ extern UIWindow *mainWindow;
     mainWindow = self.window;
     launchInitialViewController(self.window);
     [self.window makeKeyAndVisible];
+    // Started from a Home Screen shortcut
+    for (UIOpenURLContext *context in connectionOptions.URLContexts) {
+        [CrystallShortcuts handleURL:context.URL];
+    }
+    [CrystallShortcuts handleLaunchURLFromContainer];
+}
+
+- (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)URLContexts {
+    for (UIOpenURLContext *context in URLContexts) {
+        [CrystallShortcuts handleURL:context.URL];
+    }
 }
 
 

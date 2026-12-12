@@ -8,6 +8,7 @@
 #import "CrystallQuickInstall.h"
 #import "CrystallFocusStyle.h"
 #import "CrystallBackdrop.h"
+#import "CrystallShortcuts.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
@@ -555,6 +556,12 @@ enum {
         __weak LauncherNewsViewController *weakSelf = self;
         [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
             [(LauncherNavigationController *)weakSelf.navigationController selectProfileNamed:key];
+        }]];
+    }
+    if (selected && profiles[selected]) {
+        __weak LauncherNewsViewController *weakSelf = self;
+        [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.add", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [CrystallShortcuts addToHomeScreen:selected from:weakSelf sourceView:nil];
         }]];
     }
     [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];

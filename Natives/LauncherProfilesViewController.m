@@ -1,5 +1,6 @@
 #import "LauncherMenuViewController.h"
 #import "CrystallLoadingView.h"
+#import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
 #import "LauncherPrefGameDirViewController.h"
@@ -230,6 +231,38 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 }
 
 #pragma mark Context Menu configuration
+
+// Hold an instance: edit it, or put it (or one of its worlds) on the Home Screen
+- (UIContextMenuConfiguration *)tableView:(UITableView *)tableView contextMenuConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath point:(CGPoint)point {
+    if (indexPath.section != kProfiles || indexPath.row >= PLProfiles.current.profiles.count) return nil;
+    NSString *key = PLProfiles.current.profiles.allKeys[indexPath.row];
+    __weak LauncherProfilesViewController *weakSelf = self;
+    return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *suggested) {
+        UIAction *home = [UIAction actionWithTitle:localize(@"crystall.shortcut.add", nil) image:[UIImage systemImageNamed:@"apps.iphone.badge.plus"] identifier:nil handler:^(UIAction *action) {
+            UITableViewCell *cell = [weakSelf.tableView cellForRowAtIndexPath:indexPath];
+            [CrystallShortcuts addToHomeScreen:key from:weakSelf sourceView:cell];
+        }];
+        UIAction *edit = [UIAction actionWithTitle:localize(@"crystall.shortcut.edit", nil) image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(UIAction *action) {
+            NSDictionary *profile = PLProfiles.current.profiles[key];
+            if (profile) [weakSelf actionEditProfile:profile];
+        }];
+        return [UIMenu menuWithTitle:@"" children:@[home, edit]];
+    }];
+}
+
+- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView leadingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.section != kProfiles || indexPath.row >= PLProfiles.current.profiles.count) return nil;
+    NSString *key = PLProfiles.current.profiles.allKeys[indexPath.row];
+    __weak LauncherProfilesViewController *weakSelf = self;
+    UIContextualAction *home = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:localize(@"crystall.shortcut.add.short", nil)
+        handler:^(UIContextualAction *action, UIView *view, void (^done)(BOOL)) {
+        [CrystallShortcuts addToHomeScreen:key from:weakSelf sourceView:[weakSelf.tableView cellForRowAtIndexPath:indexPath]];
+        done(YES);
+    }];
+    home.image = [UIImage systemImageNamed:@"apps.iphone.badge.plus"];
+    home.backgroundColor = [UIColor colorWithRed:0.55 green:0.27 blue:0.78 alpha:1];
+    return [UISwipeActionsConfiguration configurationWithActions:@[home]];
+}
 
 - (void)tableView:(UITableView *)tableView commitEditingStyle:(UITableViewCellEditingStyle)editingStyle forRowAtIndexPath:(NSIndexPath *)indexPath
 {
