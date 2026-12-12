@@ -484,6 +484,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     int initialHeap = MAX(128, MIN(512, allocmem / 4));
     margv[++margc] = [NSString stringWithFormat:@"-Xms%dM", initialHeap].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Xmx%dM", allocmem].UTF8String;
+    // Petey Client draws PC style ImGui panels whenever ImGui loads, and its touch friendly menu only
+    // where ImGui fails (as on Amethyst). Crystall ships a working ImGui, so ask for the plain menu.
+    margv[++margc] = "-Dpetey.plainmenu=true";
     margv[++margc] = [NSString stringWithFormat:@"-Djava.library.path=%@/Frameworks", NSBundle.mainBundle.bundlePath].UTF8String;
     // Mods with imgui-java (Anubis, ...) would unpack their unsigned macOS library, which only loads
     // while StikDebug stays attached: point them at Crystall's signed iOS build instead
