@@ -171,7 +171,8 @@
 "crystall.shortcut.look" = "Aussehen des Symbols";
 "crystall.shortcut.profile.description" = "Fügt ein Symbol zum Home-Bildschirm hinzu, das Crystall startet. Es enthält sonst nichts und kann jederzeit entfernt werden.";
 "crystall.shortcut.steps.title" = "Fast geschafft";
-"crystall.shortcut.steps" = "Öffne die gespeicherte Datei in der Dateien-App, dann Einstellungen › Profil geladen und tippe auf Installieren. Das Symbol erscheint auf deinem Home-Bildschirm.\n\nDu kannst auch den Link kopieren und ihn in der Kurzbefehle-App mit „URLs öffnen“ nutzen.";
+"crystall.shortcut.steps" = "Öffne die gespeicherte Datei in der Dateien-App, dann Einstellungen › Profil geladen und tippe auf Installieren. Das Symbol erscheint auf deinem Home-Bildschirm; beim ersten Mal fragt Safari, ob Crystall geöffnet werden soll.\n\nOder in der Kurzbefehle-App: „Symbol sichern“ speichert das Bild und kopiert den Link. Füge eine Aktion „URLs öffnen“ mit dem Link hinzu, dann Zum Home-Bildschirm und wähle das Bild.";
+"crystall.shortcut.save_icon" = "Symbol sichern (für Kurzbefehle)";
 "crystall.shortcut.copy_link" = "Link kopieren";
 "preference.language.restart" = "Manche Bildschirme wechseln erst zur neuen Sprache, wenn du Crystall neu startest.";
 "preference.title.hidden_sidebar" = "Hauptmenü-Sidebar standardmäßig ausblenden";

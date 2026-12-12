@@ -227,7 +227,10 @@ static CFTimeInterval lastHandledAt;
         @"IsRemovable": @YES,
         @"FullScreen": @NO,
         @"Precomposed": @YES,
-        @"IgnoreManifestScope": @YES
+        @"IgnoreManifestScope": @YES,
+        // iOS hands a Web Clip to the default browser; Chrome and others do not pass app links on,
+        // Safari does (it asks once whether to open Crystall)
+        @"TargetApplicationBundleIdentifier": @"com.apple.mobilesafari"
     };
     NSDictionary *profile = @{
         @"PayloadContent": @[clip],
@@ -267,6 +270,14 @@ static CFTimeInterval lastHandledAt;
                 message:localize(@"crystall.shortcut.steps", nil) preferredStyle:UIAlertControllerStyleAlert];
             [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.copy_link", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
                 UIPasteboard.generalPasteboard.string = [self iconLinkFor:playLink];
+            }]];
+            // For a Shortcuts app icon: the same picture
+            [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.save_icon", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                UIPasteboard.generalPasteboard.string = [self iconLinkFor:playLink];
+                UIActivityViewController *save = [[UIActivityViewController alloc] initWithActivityItems:@[icon] applicationActivities:nil];
+                save.popoverPresentationController.sourceView = weakVC.view;
+                save.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(weakVC.view.bounds), CGRectGetMidY(weakVC.view.bounds), 1, 1);
+                [weakVC presentViewController:save animated:YES completion:nil];
             }]];
             [steps addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
             [weakVC presentViewController:steps animated:YES completion:nil];

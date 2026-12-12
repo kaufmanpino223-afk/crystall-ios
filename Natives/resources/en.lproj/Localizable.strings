@@ -183,7 +183,8 @@
 "crystall.shortcut.look" = "Icon look";
 "crystall.shortcut.profile.description" = "Adds a Home Screen icon that starts Crystall. It contains nothing else and can be removed any time.";
 "crystall.shortcut.steps.title" = "Almost there";
-"crystall.shortcut.steps" = "Open the saved file in the Files app, then go to Settings › Profile Downloaded and tap Install. The icon appears on your Home Screen.\n\nYou can also copy the link and use it in the Shortcuts app with “Open URLs”.";
+"crystall.shortcut.steps" = "Open the saved file in the Files app, then go to Settings › Profile Downloaded and tap Install. The icon appears on your Home Screen; the first time, Safari asks whether to open Crystall.\n\nOr make it in the Shortcuts app: “Save icon” saves the picture and copies the link. Add an “Open URLs” action with the link, then Add to Home Screen and pick the picture.";
+"crystall.shortcut.save_icon" = "Save icon (for Shortcuts)";
 "crystall.shortcut.copy_link" = "Copy link";
 "preference.language.restart" = "Some screens switch to the new language only after you restart Crystall.";
 "preference.title.hidden_sidebar" = "Hide main menu sidebar by default";

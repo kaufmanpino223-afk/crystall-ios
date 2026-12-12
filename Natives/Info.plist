@@ -85,6 +85,8 @@
 	<string>1.0</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the picture for a Home Screen shortcut.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
