@@ -20,6 +20,14 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.0b10",
+          "date": "2026-12-12T21:08:39Z",
+          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Home Screen shortcuts open through Safari, and can be made in Shortcuts",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b10/Crystall.ipa",
+          "size": 33427219,
+          "minOSVersion": "14.0"
+        },
+        {
           "version": "1.0b9",
           "date": "2026-12-12T20:50:21Z",
           "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Settings: import the Home refresh notification name\n- Home Screen shortcuts for an instance or a world\n- Live wallpapers: Aurora, Nebula, Silk and a 3D Overworld\n- Controller: keep the menu pointer still while a click lands",
@@ -92,11 +100,11 @@
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b9",
-      "versionDate": "2026-12-12T20:50:21Z",
-      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Settings: import the Home refresh notification name\n- Home Screen shortcuts for an instance or a world\n- Live wallpapers: Aurora, Nebula, Silk and a 3D Overworld\n- Controller: keep the menu pointer still while a click lands",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b9/Crystall.ipa",
-      "size": 33424988,
+      "version": "1.0b10",
+      "versionDate": "2026-12-12T21:08:39Z",
+      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Home Screen shortcuts open through Safari, and can be made in Shortcuts",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b10/Crystall.ipa",
+      "size": 33427219,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
