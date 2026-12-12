@@ -318,6 +318,11 @@ dep_mg:
 		fi; \
 	done
 	mkdir -p $(WORKINGDIR)/mobileglues
+	echo '__Z*' > $(WORKINGDIR)/mobileglues-private.txt
+	# MobileGlues builds its C++ with -fvisibility=default and links its own glslang. Exported
+	# template code (weak symbols) gets merged with the same names in Minecraft 26.4's
+	# libshaderc, a different glslang, so MobileGlues ran shaderc's pool allocator and died
+	# with std::bad_alloc. Keep every C++ symbol private; the GL/EGL API is plain C.
 	# MobileGlues' CMakeLists sets no -O level for C++, and "cmake --build --config" is
 	# ignored by the Makefile generator, so without a build type every GL call of
 	# Minecraft 1.21.6+ went through unoptimized (-O0) code. Release builds it with -O3.
@@ -331,10 +336,14 @@ dep_mg:
 		-DCMAKE_OSX_ARCHITECTURES=arm64 \
 		-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
 		-DCMAKE_C_FLAGS="-arch arm64" \
+		-DCMAKE_SHARED_LINKER_FLAGS="-Wl,-unexported_symbols_list,$(WORKINGDIR)/mobileglues-private.txt" \
 		$(SOURCEDIR)/Natives/external/MobileGlues/src/main/cpp/
 
 	cmake --build $(WORKINGDIR)/mobileglues --config RelWithDebInfo -j$(JOBS) --target mobileglues
 	cp $(WORKINGDIR)/mobileglues/libmobileglues.dylib $(WORKINGDIR)/libmobileglues.dylib
+	n=$$(nm -gU $(WORKINGDIR)/libmobileglues.dylib | grep -c ' __Z' || true); \
+		echo "MobileGlues: $$n exported C++ symbols"; [ "$$n" = 0 ] || exit 1
+	nm -gU $(WORKINGDIR)/libmobileglues.dylib | grep -q ' _glShaderSource$$' || { echo 'MobileGlues: GL API not exported'; exit 1; }
 	cp $(SOURCEDIR)/Natives/external/MobileGlues/src/main/cpp/libraries/ios/libspirv-cross-c-shared.0.dylib $(WORKINGDIR)/libspirv-cross-c-shared.0.dylib
 	echo '[Crystall v$(VERSION)] dep_mg - end'
 
