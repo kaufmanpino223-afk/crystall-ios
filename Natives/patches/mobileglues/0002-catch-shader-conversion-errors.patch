@@ -1,0 +1,48 @@
+diff --git a/src/main/cpp/gl/glsl/glsl_for_es.cpp b/src/main/cpp/gl/glsl/glsl_for_es.cpp
+index fd82cc8..a96a583 100644
+--- a/src/main/cpp/gl/glsl/glsl_for_es.cpp
++++ b/src/main/cpp/gl/glsl/glsl_for_es.cpp
+@@ -9,6 +9,7 @@
+ #include "../log.h"
+ #include "glslang/SPIRV/GlslangToSpv.h"
+ #include <string>
++#include <cstdio>
+ #include <regex>
+ #include <strstream>
+ #include <algorithm>
+@@ -343,7 +344,7 @@ bool checkIfAtomicCounterBufferEmulated(const std::string& glslCode) {
+     return glslCode.find(atomicCounterEmulatedWatermark) != std::string::npos;
+ }
+ 
+-std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version, int& return_code) {
++static std::string GLSLtoGLSLES_unchecked(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version, int& return_code) {
+     std::string sha256_string(glsl_code);
+     sha256_string += "\n//" + std::to_string(MAJOR) + "." + std::to_string(MINOR) + "." + std::to_string(REVISION) + "|" + std::to_string(essl_version);
+     // Crystall: shaders converted before the fix above are cached on disk; use new keys.
+@@ -367,6 +368,26 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_vers
+     return (return_code >= 0) ? converted : glsl_code;
+ }
+ 
++// Crystall: glslang, SPIRV-Cross and the text passes above throw C++ exceptions (std::bad_alloc,
++// spirv_cross::CompilerError, std::regex_error). Uncaught, one of them ends the whole app with
++// "libc++abi: terminating" and no word about which shader it was. Catch them, write the error and
++// the shader to the log, and hand back the shader unconverted so that only this shader fails.
++std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version, int& return_code) {
++    try {
++        return GLSLtoGLSLES_unchecked(glsl_code, glsl_type, essl_version, glsl_version, return_code);
++    } catch (const std::exception& e) {
++        fprintf(stderr, "[MobileGlues] Converting a %s shader failed: %s. The shader:\n%s\n[MobileGlues] End of the shader\n",
++                glsl_type == GL_VERTEX_SHADER ? "vertex" : glsl_type == GL_FRAGMENT_SHADER ? "fragment" : "other",
++                e.what(), glsl_code ? glsl_code : "(none)");
++    } catch (...) {
++        fprintf(stderr, "[MobileGlues] Converting a shader failed with an unknown error. The shader:\n%s\n[MobileGlues] End of the shader\n",
++                glsl_code ? glsl_code : "(none)");
++    }
++    fflush(stderr);
++    return_code = -1;
++    return glsl_code ? std::string(glsl_code) : std::string();
++}
++
+ std::string replace_line_starting_with(const std::string& glslCode, const std::string& starting, const std::string& substitution = "") {
+     std::string result;
+     size_t length = glslCode.size();
