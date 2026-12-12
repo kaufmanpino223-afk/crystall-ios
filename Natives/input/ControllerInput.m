@@ -45,6 +45,10 @@ static BOOL wasGrabbing, haveState;
 static BOOL walkW, walkA, walkS, walkD;
 static CFTimeInterval lastTick, fullTurnSince, lastScroll, keyboardWanted, hintShownAt;
 static CGFloat scrollCarry;
+// When the primary mouse button went down (0 while it is up). For a moment after that the
+// left stick does not move the menu pointer, so a click lands where it was aimed: menus
+// such as Petey Client's treat any pointer move of a few pixels during a click as a drag.
+static CFTimeInterval primaryDownAt;
 // Menus: true after the d-pad moved the keyboard focus, until the pointer moves again.
 // Then A presses Enter on the focused button instead of clicking where the pointer is.
 static BOOL keyboardFocus;
@@ -127,6 +131,7 @@ static CFTimeInterval lastJoystickTick;
             }
             break;
         case SPECIALBTN_MOUSEPRI:
+            primaryDownAt = pressed ? CACurrentMediaTime() : 0;
             CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, pressed, 0);
             break;
         case SPECIALBTN_MOUSEMID:
@@ -387,7 +392,8 @@ static CFTimeInterval lastJoystickTick;
         fullTurnSince = 0;
 
         // Menus: the left stick moves the pointer
-        if (leftMag > 0.12) {
+        BOOL clickSettling = primaryDownAt > 0 && now - primaryDownAt < 0.25;
+        if (leftMag > 0.12 && !clickSettling) {
             float strength = MIN(1, (leftMag - 0.12) / 0.83);
             float speed = (160 + 1150 * powf(strength, 1.7)) * getPrefFloat(@"control.controller_cursor_speed") / 100.0;
             [vc controllerMoveCursorBy:CGPointMake(lx / leftMag * speed * dt, -ly / leftMag * speed * dt)];
