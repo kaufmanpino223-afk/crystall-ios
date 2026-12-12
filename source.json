@@ -20,6 +20,14 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.0b5",
+          "date": "2026-12-12T19:25:17Z",
+          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Keep iPadOS focus out of the sidebar; one SPIRV-Cross call at a time",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b5/Crystall.ipa",
+          "size": 33465284,
+          "minOSVersion": "14.0"
+        },
+        {
           "version": "1.0b4",
           "date": "2026-12-12T19:07:00Z",
           "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Leave address space for native code without extended virtual addressing",
@@ -52,11 +60,11 @@
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b4",
-      "versionDate": "2026-12-12T19:07:00Z",
-      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Leave address space for native code without extended virtual addressing",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b4/Crystall.ipa",
-      "size": 33464029,
+      "version": "1.0b5",
+      "versionDate": "2026-12-12T19:25:17Z",
+      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Keep iPadOS focus out of the sidebar; one SPIRV-Cross call at a time",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b5/Crystall.ipa",
+      "size": 33465284,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
