@@ -118,7 +118,10 @@ public final class SPV {
 
     public static int spvValidate(long context, SPVBinary binary, @Nullable PointerBuffer diagnostic) { return valid(diagnostic); }
     public static int spvValidateWithOptions(long context, long options, SPVBinary binary, @Nullable PointerBuffer diagnostic) { return valid(diagnostic); }
-    public static int spvValidateBinary(long context, IntBuffer words, @Nullable PointerBuffer diagnostic) { return valid(diagnostic); }
+    public static int spvValidateBinary(long context, IntBuffer words, @Nullable PointerBuffer diagnostic) {
+        org.lwjgl.util.spvc.Spvc.trace("SPIR-V check: " + words.remaining() + " words, first " + Integer.toHexString(words.remaining() > 0 ? words.get(words.position()) : 0));
+        return valid(diagnostic);
+    }
 
     // ---- text and binary conversion (not available) ----
 

@@ -39,6 +39,17 @@ public final class Spvc {
         return SPVC;
     }
 
+    // ---- trace: the first shader steps go to the log, to find where a native crash happens ----
+
+    private static int traced;
+
+    public static void trace(String step) {
+        if (traced >= 200) return;
+        traced++;
+        System.err.println("[Crystall shader trace " + traced + "] " + step);
+        System.err.flush();
+    }
+
     public static final class Functions {
         private Functions() {}
 
@@ -79,10 +90,14 @@ public final class Spvc {
     }
 
     public static int spvc_context_parse_spirv(long context, IntBuffer spirv, long word_count, PointerBuffer parsed_ir) {
-        return invokePPPPI(context, memAddress(spirv), word_count, memAddress(parsed_ir), Functions.context_parse_spirv);
+        trace("SPIRV-Cross parse: " + word_count + " words (buffer holds " + spirv.remaining() + ")");
+        int result = invokePPPPI(context, memAddress(spirv), word_count, memAddress(parsed_ir), Functions.context_parse_spirv);
+        trace("SPIRV-Cross parse done: " + result);
+        return result;
     }
 
     public static int spvc_context_create_compiler(long context, int backend, long parsed_ir, int mode, PointerBuffer compiler) {
+        trace("SPIRV-Cross compiler: backend " + backend + ", mode " + mode);
         return invokePPPI(context, backend, parsed_ir, mode, memAddress(compiler), Functions.context_create_compiler);
     }
 
@@ -105,12 +120,18 @@ public final class Spvc {
     }
 
     public static int spvc_compiler_compile(long compiler, PointerBuffer source) {
-        return invokePPI(compiler, memAddress(source), Functions.compiler_compile);
+        trace("SPIRV-Cross compile");
+        int result = invokePPI(compiler, memAddress(source), Functions.compiler_compile);
+        String glsl = result == 0 ? memUTF8Safe(source.get(source.position())) : null;
+        trace("SPIRV-Cross compile done: " + result + (glsl == null ? "" : ", " + glsl.length() + " chars, starts "
+            + glsl.substring(0, Math.min(60, glsl.length())).replace('\n', ' ')));
+        return result;
     }
 
     // ---- reflection ----
 
     public static int spvc_compiler_create_shader_resources(long compiler, PointerBuffer resources) {
+        trace("SPIRV-Cross reflect resources");
         return invokePPI(compiler, memAddress(resources), Functions.compiler_create_shader_resources);
     }
 
@@ -155,6 +176,7 @@ public final class Spvc {
     }
 
     public static int spvc_compiler_get_declared_struct_size(long compiler, long struct_type, PointerBuffer size) {
+        trace("SPIRV-Cross struct size");
         return invokePPPI(compiler, struct_type, memAddress(size), Functions.compiler_get_declared_struct_size);
     }
 
