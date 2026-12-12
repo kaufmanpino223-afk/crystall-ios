@@ -12,4 +12,8 @@ extern NSString *const CrystallBackdropMutedKey;
 // Puts the wallpaper behind the launcher's split view and keeps it up to date
 + (void)installIn:(UIViewController *)split;
 
+// The live wallpaper chosen in Settings (aurora, nebula, silk, overworld), or nil for none.
+// It wins over a picked picture, and Home turns see-through over it.
++ (NSString *)liveWallpaper;
+
 @end

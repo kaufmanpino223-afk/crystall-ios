@@ -599,6 +599,8 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 }
 
 - (NSDictionary *)backgroundForPage {
+    NSString *live = CrystallBackdrop.liveWallpaper;
+    if (live) return @{@"kind": @"live", @"url": live};
     NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey];
     NSString *kind = saved[@"kind"];
     if (![kind isKindOfClass:NSString.class]) return nil;
@@ -619,6 +621,8 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 }
 
 - (void)saveBackground:(NSDictionary *)background {
+    // A picture of one's own (or going back to the End scene) replaces the live wallpaper
+    setPrefObject(@"general.wallpaper", @"none");
     if (background) {
         [NSUserDefaults.standardUserDefaults setObject:background forKey:CrystallBackgroundKey];
     } else {
@@ -689,7 +693,7 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
             [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
         }]];
     }
-    if ([NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey]) {
+    if ([NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey] || CrystallBackdrop.liveWallpaper) {
         [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.reset", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
             [weakSelf saveBackground:nil];
         }]];

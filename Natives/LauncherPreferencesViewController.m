@@ -8,6 +8,7 @@
 #import "LauncherPreferencesViewController.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
+#import "CrystallBackdrop.h"
 #import "CrystallFocusStyle.h"
 #import "CrystallJavaDownloader.h"
 #import "UIKit+hook.h"
@@ -128,6 +129,24 @@
                   localize(@"preference.title.loading_style-ice", nil),
                   localize(@"preference.title.loading_style-pink", nil)
               ]
+            },
+            @{@"key": @"wallpaper",
+              @"hasDetail": @YES,
+              @"icon": @"sparkles",
+              @"type": self.typePickField,
+              @"enableCondition": whenNotInGame,
+              @"pickKeys": @[@"none", @"aurora", @"nebula", @"silk", @"overworld"],
+              @"pickList": @[
+                  localize(@"preference.title.wallpaper-none", nil),
+                  localize(@"preference.title.wallpaper-aurora", nil),
+                  localize(@"preference.title.wallpaper-nebula", nil),
+                  localize(@"preference.title.wallpaper-silk", nil),
+                  localize(@"preference.title.wallpaper-overworld", nil)
+              ],
+              @"action": ^void(NSString *name) {
+                  [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
+                  [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
+              }
             },
             @{@"key": @"focus_ring",
               @"hasDetail": @YES,

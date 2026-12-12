@@ -4,6 +4,7 @@
 #import <objc/runtime.h>
 #import "CrystallBackdrop.h"
 #import "LauncherNewsViewController.h"
+#import "LauncherPreferences.h"
 
 NSString *const CrystallBackdropChangedNotification = @"CrystallBackdropChanged";
 
@@ -21,6 +22,9 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 @property(nonatomic) AVPlayerLayer *playerLayer;
 @property(nonatomic) CAGradientLayer *dim;
 @property(nonatomic, copy) NSString *loadedKey;
+// A live wallpaper: wallpaper.html from the app, drawn on the GPU
+@property(nonatomic) WKWebView *live;
+@property(nonatomic) BOOL livePlaying;
 @end
 
 @implementation CrystallBackdropView
@@ -51,6 +55,9 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 }
 
 - (void)clear {
+    [self.live removeFromSuperview];
+    self.live = nil;
+    self.livePlaying = NO;
     [self.player pause];
     [self.playerLayer removeFromSuperlayer];
     self.looper = nil;
@@ -71,6 +78,7 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     if ([key isEqualToString:self.loadedKey]) return;
     self.loadedKey = key;
     [self clear];
+    [self setDimTop:0.25 bottom:0.55];
     if (!url) return;
 
     if ([kind isEqualToString:@"video"]) {
@@ -99,6 +107,35 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     } else {
         [[NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *r, NSError *e) { show(data); }] resume];
     }
+}
+
+- (void)setDimTop:(CGFloat)top bottom:(CGFloat)bottom {
+    self.dim.colors = @[(id)[UIColor colorWithWhite:0 alpha:top].CGColor, (id)[UIColor colorWithWhite:0 alpha:bottom].CGColor];
+}
+
+- (void)showLive:(NSString *)name {
+    NSString *key = [@"live|" stringByAppendingString:name];
+    if ([key isEqualToString:self.loadedKey] && self.live) return;
+    self.loadedKey = key;
+    [self clear];
+    NSURL *file = [NSBundle.mainBundle URLForResource:@"wallpaper" withExtension:@"html"];
+    if (!file) return;
+    NSURLComponents *url = [NSURLComponents componentsWithURL:file resolvingAgainstBaseURL:NO];
+    url.query = [@"w=" stringByAppendingString:name];
+    WKWebViewConfiguration *config = [WKWebViewConfiguration new];
+    config.suppressesIncrementalRendering = YES;
+    self.live = [[WKWebView alloc] initWithFrame:self.bounds configuration:config];
+    self.live.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.live.userInteractionEnabled = NO;
+    self.live.opaque = NO;
+    self.live.backgroundColor = UIColor.blackColor;
+    self.live.scrollView.scrollEnabled = NO;
+    self.live.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    [self insertSubview:self.live aboveSubview:self.imageView];
+    [self.live loadFileURL:url.URL allowingReadAccessToURL:file.URLByDeletingLastPathComponent];
+    self.livePlaying = YES;
+    // The moving pictures are brighter than a photo: a lighter veil keeps them alive
+    [self setDimTop:0.08 bottom:0.4];
 }
 
 // Pictures, and GIFs as moving pictures
@@ -131,6 +168,10 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 // shown: the picture is visible; playing: a video runs (and is heard, unless muted in the background menu)
 - (void)setShown:(BOOL)shown playing:(BOOL)playing {
     self.hidden = !shown;
+    if (self.live && self.livePlaying != (shown && playing)) {
+        self.livePlaying = shown && playing;
+        [self.live evaluateJavaScript:self.livePlaying ? @"window.wallpaper && wallpaper.resume()" : @"window.wallpaper && wallpaper.pause()" completionHandler:nil];
+    }
     self.player.muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
     if (!playing) {
         if (self.player.rate != 0) [self.player pause];
@@ -155,6 +196,11 @@ static CrystallBackdrop *shared;
 
 @implementation CrystallBackdrop
 
++ (NSString *)liveWallpaper {
+    id name = getPrefObject(@"general.wallpaper");
+    return [@[@"aurora", @"nebula", @"silk", @"overworld"] containsObject:name] ? name : nil;
+}
+
 + (void)installIn:(UIViewController *)split {
     if (!shared) {
         shared = [CrystallBackdrop new];
@@ -175,8 +221,11 @@ static CrystallBackdrop *shared;
 
 - (void)refresh {
     NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:CBKey];
-    BOOL active = [saved[@"kind"] isKindOfClass:NSString.class] && self.split.view.window != nil;
-    if (active) [self.view showSaved:saved];
+    NSString *live = CrystallBackdrop.liveWallpaper;
+    BOOL active = (live || [saved[@"kind"] isKindOfClass:NSString.class]) && self.split.view.window != nil;
+    if (active) {
+        if (live) [self.view showLive:live]; else [self.view showSaved:saved];
+    }
     if (active == self.active) {
         if (active) [self tick];
         return;
@@ -234,7 +283,12 @@ static CrystallBackdrop *shared;
 }
 
 - (void)makeSeeThrough:(UIViewController *)vc {
-    if (!vc || [vc isKindOfClass:LauncherNewsViewController.class]) return;
+    if (!vc) return;
+    if ([vc isKindOfClass:LauncherNewsViewController.class]) {
+        // Home draws a picture itself, but shows a live wallpaper through its page
+        if (self.view.live) [self clearBackgroundOf:vc.view];
+        return;
+    }
     [self clearBackgroundOf:vc.view];
     UITableView *table = [vc isKindOfClass:UITableViewController.class] ? ((UITableViewController *)vc).tableView : nil;
     if (!table) {
@@ -264,11 +318,19 @@ static CrystallBackdrop *shared;
 - (void)tick {
     UIViewController *split = self.split;
     if (!self.active) return;
-    // While a game runs the launcher is gone: the video and its sound stop
-    if (!split.view.window || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) {
+    // While a game runs the launcher is gone: the video and its sound stop, and a live
+    // wallpaper is let go entirely, so the game gets its memory and graphics power
+    if (!split.view.window) {
+        if (self.view.live) { [self.view clear]; self.view.loadedKey = nil; }
         [self.view setShown:NO playing:NO];
         return;
     }
+    if (UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) {
+        [self.view setShown:NO playing:NO];
+        return;
+    }
+    NSString *live = CrystallBackdrop.liveWallpaper;
+    if (live) [self.view showLive:live];
     NSArray *columns = [split valueForKey:@"viewControllers"];
     UINavigationController *detail = [columns.lastObject isKindOfClass:UINavigationController.class] ? columns.lastObject : nil;
     // Home draws its own (silent) copy of the picture: this one hides meanwhile, unless the sidebar
@@ -276,7 +338,7 @@ static CrystallBackdrop *shared;
     BOOL homeShowing = [detail.topViewController isKindOfClass:LauncherNewsViewController.class];
     BOOL sidebarShown = columns.count >= 2 && [split isKindOfClass:UISplitViewController.class] &&
         ((UISplitViewController *)split).displayMode != UISplitViewControllerDisplayModeSecondaryOnly;
-    [self.view setShown:!(homeShowing && !sidebarShown) playing:YES];
+    [self.view setShown:live || !(homeShowing && !sidebarShown) playing:YES];
     for (UINavigationController *nav in columns) {
         if (![nav isKindOfClass:UINavigationController.class]) continue;
         [self clearBackgroundOf:nav.view];

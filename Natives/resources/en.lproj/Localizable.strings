@@ -167,6 +167,13 @@
 "preference.title.loading_style-white" = "White";
 "preference.title.loading_style-ice" = "Ice";
 "preference.title.loading_style-pink" = "Pink";
+"preference.title.wallpaper" = "Live wallpaper";
+"preference.detail.wallpaper" = "A moving background behind the whole launcher. It stops while you play. Picking your own picture on Home turns it off.";
+"preference.title.wallpaper-none" = "Off";
+"preference.title.wallpaper-aurora" = "Aurora";
+"preference.title.wallpaper-nebula" = "Nebula";
+"preference.title.wallpaper-silk" = "Silk";
+"preference.title.wallpaper-overworld" = "Overworld";
 "preference.language.restart" = "Some screens switch to the new language only after you restart Crystall.";
 "preference.title.hidden_sidebar" = "Hide main menu sidebar by default";
 "preference.detail.hidden_sidebar" = "Allows you to hide the sidebar on the main menu by default and when rotating.";

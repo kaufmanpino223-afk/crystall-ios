@@ -155,6 +155,13 @@
 "preference.title.loading_style-white" = "Weiß";
 "preference.title.loading_style-ice" = "Eis";
 "preference.title.loading_style-pink" = "Pink";
+"preference.title.wallpaper" = "Live-Hintergrund";
+"preference.detail.wallpaper" = "Ein bewegter Hintergrund hinter dem ganzen Launcher. Er pausiert, während du spielst. Ein eigenes Bild auf Home schaltet ihn aus.";
+"preference.title.wallpaper-none" = "Aus";
+"preference.title.wallpaper-aurora" = "Polarlicht";
+"preference.title.wallpaper-nebula" = "Nebel";
+"preference.title.wallpaper-silk" = "Seide";
+"preference.title.wallpaper-overworld" = "Oberwelt";
 "preference.language.restart" = "Manche Bildschirme wechseln erst zur neuen Sprache, wenn du Crystall neu startest.";
 "preference.title.hidden_sidebar" = "Hauptmenü-Sidebar standardmäßig ausblenden";
 "preference.detail.hidden_sidebar" = "Ermöglicht es dir, die Sidebar im Hauptmenü standardmäßig und beim Drehen auf iOS 14+ auszublenden.";

@@ -75,6 +75,9 @@
     --sep: rgba(84, 84, 88, .6); --accent: #d3adf5; --accent-fill: #8b46c8; --green: #30d158; --orange: #ff9f0a;
   }
   body.hasbg .backdrop { display: block; }
+  /* a live wallpaper is drawn by the app behind the page: the page just lets it through */
+  html.live { background: transparent; }
+  body.live .backdrop { display: none; }
   body.hasbg .scene { background: transparent; }
   body.hasbg .scene canvas { display: none; }
   body.hasbg .hero { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
@@ -950,9 +953,12 @@
     if (key === state.bgKey) return;
     state.bgKey = key;
     box.textContent = "";
+    var live = !!key && bg.kind === "live";
     document.body.classList.toggle("hasbg", !!key);
+    document.body.classList.toggle("live", live);
+    document.documentElement.classList.toggle("live", live);
     runCrystal();
-    if (!key) return;
+    if (!key || live) return;
     var el;
     if (bg.kind === "video") {
       el = document.createElement("video");
