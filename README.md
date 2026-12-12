@@ -30,8 +30,7 @@ https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json
 and open it in SideStore, AltStore or TrollStore. `Crystall-with-Java.ipa` has every Java built in
 for playing offline from the start; the small one downloads each Java once, the first time it's needed.
 
-Builds of every change (not releases) are in the [Actions tab](https://github.com/Nichtpio1/crystall-ios/actions/workflows/build.yml)
-under **Artifacts** (sign-in needed).
+Every change to Crystall is released as a new beta (1.0b1, 1.0b2, ...), so the source always has the newest build.
 
 ## Building it yourself
 Every push to this repository builds a new `.ipa` on GitHub's free macOS machines

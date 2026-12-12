@@ -100,13 +100,29 @@ jobs:
             exit 1
           fi
 
-      # A version tag puts its version into the app, so it matches the SideStore source exactly
-      - name: Set the release version
-        if: startsWith(github.ref, 'refs/tags/v')
+      # Every build of main (and every version tag) is released as the next beta: 1.0b1, 1.0b2, ...
+      - name: Pick the release version
+        id: release
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          plutil -replace CFBundleShortVersionString -string "$VERSION" Natives/Info.plist
-          echo "Building Crystall $VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            LAST=$(git tag -l "v${BETA_BASE}b*" | sed "s/^v${BETA_BASE}b//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+            TAG="v${BETA_BASE}b$(( ${LAST:-0} + 1 ))"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "This build becomes Crystall ${TAG#v}"
+        env:
+          BETA_BASE: "1.0"
+
+      # The version goes into the app, so it matches the SideStore source exactly
+      - name: Set the release version
+        if: steps.release.outputs.publish == 'true'
+        run: plutil -replace CFBundleShortVersionString -string "${{ steps.release.outputs.version }}" Natives/Info.plist
 
       - name: Build
         timeout-minutes: 60
@@ -137,11 +153,18 @@ jobs:
           path: artifacts/Crystall-*-ios.ipa
           if-no-files-found: warn
 
-      # Version tags only: a beta (pre-release) on GitHub with both ipa files
+      # Nothing private or harmful may go out: logs, account files, keys, unexpected jars
+      - name: Release safety check
+        if: steps.release.outputs.publish == 'true'
+        run: bash scripts/release_safety_check.sh
+
+      # A beta (pre-release) on GitHub with both ipa files
       - name: Publish the beta release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           cp artifacts/Crystall.slimmed-*-ios.ipa Crystall.ipa
           FILES="Crystall.ipa"
@@ -149,16 +172,28 @@ jobs:
             cp artifacts/Crystall-*-ios.ipa Crystall-with-Java.ipa
             FILES="$FILES Crystall-with-Java.ipa"
           fi
-          NOTES="release-notes/${GITHUB_REF_NAME}.md"
-          [ -f "$NOTES" ] || { echo "Crystall ${GITHUB_REF_NAME#v}" > notes.md; NOTES=notes.md; }
-          gh release create "$GITHUB_REF_NAME" $FILES --prerelease --verify-tag \
-            --title "Crystall ${GITHUB_REF_NAME#v} (Beta)" --notes-file "$NOTES"
+          if [ -f "release-notes/$TAG.md" ]; then
+            cp "release-notes/$TAG.md" notes.md
+          else
+            # What changed since the previous release, from the commit titles
+            PREV=$(git tag -l 'v*' --sort=-creatordate | grep -vx "$TAG" | head -1)
+            {
+              echo "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about."
+              echo
+              echo "Changes:"
+              git log --no-merges --format='- %s' ${PREV:+$PREV..}"$GITHUB_SHA" | grep -v '\[skip ci\]' | head -40
+            } > notes.md
+          fi
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then TARGET=(--verify-tag); else TARGET=(--target "$GITHUB_SHA"); fi
+          gh release create "$TAG" $FILES --prerelease "${TARGET[@]}" \
+            --title "Crystall $VERSION (Beta)" --notes-file notes.md
 
       # The SideStore / AltStore source lists every release; it lives on main as source.json
       - name: Update the SideStore source
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.release.outputs.publish == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           git checkout -- Natives/Info.plist
           git fetch origin main
@@ -166,5 +201,10 @@ jobs:
           python3 scripts/make_sidestore_source.py "${{ github.repository }}" source.json
           git add source.json
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
-            commit -m "SideStore source: Crystall ${GITHUB_REF_NAME#v} [skip ci]"
-          git push origin HEAD:main
+            commit -m "SideStore source: Crystall $VERSION [skip ci]"
+          # main may have moved on meanwhile: put the source commit on top and try again
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
