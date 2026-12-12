@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Writes the SideStore / AltStore source (source.json) from the repository's GitHub releases.
 
-Every release that has a Crystall.ipa becomes one version in the source, newest first.
+Only the newest release with a Crystall.ipa is listed: with several, SideStore could pick an old
+one (it installed 1.0b1 instead of 1.0b10). Each version carries its beta number as buildVersion,
+the same number the app has as CFBundleVersion, so updates compare a plain number.
 Usage: make_sidestore_source.py <owner/repo> <output file>   (GITHUB_TOKEN in the environment)
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -30,8 +33,11 @@ for release in api("releases?per_page=100"):
     ipa = next((a for a in release.get("assets", []) if a["name"] == "Crystall.ipa"), None)
     if not ipa:
         continue
+    version = release["tag_name"].lstrip("v")
+    beta = re.search(r"b(\d+)$", version)
     versions.append({
-        "version": release["tag_name"].lstrip("v"),
+        "version": version,
+        "buildVersion": beta.group(1) if beta else "1",
         "date": release["published_at"],
         "localizedDescription": (release.get("body") or "").strip() or release["name"],
         "downloadURL": ipa["browser_download_url"],
@@ -41,6 +47,7 @@ for release in api("releases?per_page=100"):
 versions.sort(key=lambda v: v["date"], reverse=True)
 if not versions:
     sys.exit("No release with a Crystall.ipa yet")
+versions = versions[:1]
 
 latest = versions[0]
 description = ("Play Minecraft: Java Edition on iPhone and iPad. Crystall is a launcher built on Amethyst-iOS "
@@ -80,6 +87,7 @@ app = {
         ],
         "privacy": {
             "NSMicrophoneUsageDescription": "Crystall uses the microphone to enable support for voice chat mods.",
+            "NSPhotoLibraryAddUsageDescription": "Saves the picture for a Home Screen shortcut.",
             "NSLocalNetworkUsageDescription": "Crystall uses the local network to find and communicate with AltServer and LAN servers.",
         },
     },

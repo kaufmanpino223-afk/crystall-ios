@@ -122,7 +122,13 @@ jobs:
       # The version goes into the app, so it matches the SideStore source exactly
       - name: Set the release version
         if: steps.release.outputs.publish == 'true'
-        run: plutil -replace CFBundleShortVersionString -string "${{ steps.release.outputs.version }}" Natives/Info.plist
+        # CFBundleVersion is the plain beta number (1.0b10 -> 10): SideStore compares it as the build
+        run: |
+          VERSION="${{ steps.release.outputs.version }}"
+          BUILD="${VERSION##*b}"
+          case "$BUILD" in ''|*[!0-9]*) BUILD=1 ;; esac
+          plutil -replace CFBundleShortVersionString -string "$VERSION" Natives/Info.plist
+          plutil -replace CFBundleVersion -string "$BUILD" Natives/Info.plist
 
       - name: Build
         timeout-minutes: 60
