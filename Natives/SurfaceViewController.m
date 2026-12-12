@@ -270,8 +270,9 @@ BOOL CrystallMicrophoneWanted(void) {
         mouse.mouseInput.rightButton.pressedChangedHandler = nil;
         [mouse.mouseInput.auxiliaryButtons makeObjectsPerformSelector:@selector(setPressedChangedHandler:) withObject:nil];
         [self setNeedsUpdateOfPrefersPointerLocked];
-        if (getPrefBool(@"controll.hardware_hide")) {
-            self.ctrlView.hidden = NO;
+        // The key had a typo ("controll."), so the touch controls never came back after a mouse left
+        if (getPrefBool(@"control.hardware_hide")) {
+            self.ctrlView.hidden = GCController.controllers.count > 0;
         }
     }];
     if (GCMouse.current != nil) {
@@ -295,8 +296,11 @@ BOOL CrystallMicrophoneWanted(void) {
         NSLog(@"Input: Controller disconnected!");
         GCController* controller = note.object;
         [ControllerInput unregisterControllerCallbacks:controller];
+        // Show the touch controls again once no controller or mouse is left
         if (getPrefBool(@"control.hardware_hide")) {
-            self.ctrlView.hidden = NO;
+            NSUInteger left = 0;
+            for (GCController *other in GCController.controllers) if (other != controller) left++;
+            self.ctrlView.hidden = left > 0 || GCMouse.current != nil;
         }
     }];
     if (GCController.controllers.count > 0) {
