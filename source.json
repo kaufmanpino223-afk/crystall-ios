@@ -20,6 +20,14 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.0b6",
+          "date": "2026-12-12T19:37:24Z",
+          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- MobileGlues: catch shader conversion errors and log the shader",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b6/Crystall.ipa",
+          "size": 33467082,
+          "minOSVersion": "14.0"
+        },
+        {
           "version": "1.0b5",
           "date": "2026-12-12T19:25:17Z",
           "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Keep iPadOS focus out of the sidebar; one SPIRV-Cross call at a time",
@@ -60,11 +68,11 @@
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b5",
-      "versionDate": "2026-12-12T19:25:17Z",
-      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Keep iPadOS focus out of the sidebar; one SPIRV-Cross call at a time",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b5/Crystall.ipa",
-      "size": 33465284,
+      "version": "1.0b6",
+      "versionDate": "2026-12-12T19:37:24Z",
+      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- MobileGlues: catch shader conversion errors and log the shader",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b6/Crystall.ipa",
+      "size": 33467082,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
