@@ -3,6 +3,7 @@
 #import "DBNumberedSlider.h"
 #import "HostManagerBridge.h"
 #import "LauncherNavigationController.h"
+#import "LauncherNewsViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherPreferences.h"
 #import "LauncherPreferencesViewController.h"
