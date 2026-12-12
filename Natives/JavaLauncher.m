@@ -32,6 +32,23 @@ BOOL validateVirtualMemorySpace(size_t size) {
     return YES;
 }
 
+// How much address space the app can still reserve (in MB), counted in 64 MB pieces. The pieces are
+// only reserved (no access), so this costs no memory, and they are all given back at the end.
+int freeAddressSpaceMB(void) {
+    const size_t piece = 64ull << 20;
+    static void *pieces[2048];
+    int count = 0;
+    while (count < 2048) {
+        void *map = mmap(0, piece, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (map == MAP_FAILED) break;
+        pieces[count++] = map;
+    }
+    for (int i = 0; i < count; i++) {
+        munmap(pieces[i], piece);
+    }
+    return count * 64;
+}
+
 void init_loadDefaultEnv() {
     /* Define default env */
 
@@ -404,6 +421,22 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             int lowered = MAX(heapLimit, MIN(allocmem, 1024));
             if (lowered < allocmem) {
                 NSLog(@"[JavaLauncher] Lowered the RAM allocation from %d MB to %d MB, so that iPadOS does not close the game for using too much memory", allocmem, lowered);
+                allocmem = lowered;
+            }
+        }
+    }
+    // Without the extended virtual addressing entitlement, iPadOS gives the app a small address
+    // space, and Java reserves the whole heap in it up front. Native code (the renderer, SDL, the
+    // shader compilers of Minecraft 26.x, textures) then finds no room left and the game ends at once
+    // with std::bad_alloc. Leave 2.5 GB of address space for it.
+    if (!getEntitlementValue(@"com.apple.developer.kernel.extended-virtual-addressing")) {
+        int freeMB = freeAddressSpaceMB();
+        int nativeMB = 2560;
+        NSLog(@"[JavaLauncher] Free address space: %d MB (no extended virtual addressing)", freeMB);
+        if (freeMB > 0 && allocmem > freeMB - nativeMB) {
+            int lowered = MAX(1024, freeMB - nativeMB);
+            if (lowered < allocmem) {
+                NSLog(@"[JavaLauncher] Lowered the RAM allocation from %d MB to %d MB, to leave room for the renderer and native libraries", allocmem, lowered);
                 allocmem = lowered;
             }
         }
