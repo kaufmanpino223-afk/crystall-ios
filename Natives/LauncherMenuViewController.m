@@ -118,7 +118,15 @@
     }
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-    
+    // iPadOS moves its own focus through a split view's sidebar with a game controller or the arrow
+    // keys, and opens every row the focus lands on: pressing down on Home went to Mods & more, and
+    // passing "Custom controls" or "Send your logs" opened them. Crystall's controller navigation
+    // drives the sidebar itself and opens a row only with A, so keep the system focus out of it.
+    self.tableView.selectionFollowsFocus = NO;
+    if (@available(iOS 15.0, *)) {
+        self.tableView.allowsFocus = NO;
+    }
+
     self.navigationController.toolbarHidden = NO;
     UIActivityIndicatorViewStyle indicatorStyle = UIActivityIndicatorViewStyleMedium;
     UIActivityIndicatorView *toolbarIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:indicatorStyle];

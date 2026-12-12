@@ -39,6 +39,11 @@ public final class Spvc {
         return SPVC;
     }
 
+    // Minecraft 26.4 builds shaders on several worker threads at once, and the same SPIRV-Cross
+    // library also serves MobileGlues. With parallel calls 26.4 ended in std::bad_alloc inside
+    // SPIRV-Cross on shaders that had just worked: let one SPIRV-Cross call run at a time.
+    private static final Object LOCK = new Object();
+
     // ---- trace: the first shader steps go to the log, to find where a native crash happens ----
 
     private static int traced;
@@ -82,46 +87,48 @@ public final class Spvc {
     // ---- context ----
 
     public static int spvc_context_create(PointerBuffer context) {
-        return invokePI(memAddress(context), Functions.context_create);
+        synchronized (LOCK) { return invokePI(memAddress(context), Functions.context_create); }
     }
 
     public static void spvc_context_destroy(long context) {
-        invokePV(context, Functions.context_destroy);
+        synchronized (LOCK) { invokePV(context, Functions.context_destroy); }
     }
 
     public static int spvc_context_parse_spirv(long context, IntBuffer spirv, long word_count, PointerBuffer parsed_ir) {
         trace("SPIRV-Cross parse: " + word_count + " words (buffer holds " + spirv.remaining() + ")");
-        int result = invokePPPPI(context, memAddress(spirv), word_count, memAddress(parsed_ir), Functions.context_parse_spirv);
+        int result;
+        synchronized (LOCK) { result = invokePPPPI(context, memAddress(spirv), word_count, memAddress(parsed_ir), Functions.context_parse_spirv); }
         trace("SPIRV-Cross parse done: " + result);
         return result;
     }
 
     public static int spvc_context_create_compiler(long context, int backend, long parsed_ir, int mode, PointerBuffer compiler) {
         trace("SPIRV-Cross compiler: backend " + backend + ", mode " + mode);
-        return invokePPPI(context, backend, parsed_ir, mode, memAddress(compiler), Functions.context_create_compiler);
+        synchronized (LOCK) { return invokePPPI(context, backend, parsed_ir, mode, memAddress(compiler), Functions.context_create_compiler); }
     }
 
     // ---- compiler options ----
 
     public static int spvc_compiler_create_compiler_options(long compiler, PointerBuffer options) {
-        return invokePPI(compiler, memAddress(options), Functions.compiler_create_compiler_options);
+        synchronized (LOCK) { return invokePPI(compiler, memAddress(options), Functions.compiler_create_compiler_options); }
     }
 
     public static int spvc_compiler_options_set_bool(long options, int option, boolean value) {
-        return invokePI(options, option, value ? 1 : 0, Functions.compiler_options_set_bool);
+        synchronized (LOCK) { return invokePI(options, option, value ? 1 : 0, Functions.compiler_options_set_bool); }
     }
 
     public static int spvc_compiler_options_set_uint(long options, int option, int value) {
-        return invokePI(options, option, value, Functions.compiler_options_set_uint);
+        synchronized (LOCK) { return invokePI(options, option, value, Functions.compiler_options_set_uint); }
     }
 
     public static int spvc_compiler_install_compiler_options(long compiler, long options) {
-        return invokePPI(compiler, options, Functions.compiler_install_compiler_options);
+        synchronized (LOCK) { return invokePPI(compiler, options, Functions.compiler_install_compiler_options); }
     }
 
     public static int spvc_compiler_compile(long compiler, PointerBuffer source) {
         trace("SPIRV-Cross compile");
-        int result = invokePPI(compiler, memAddress(source), Functions.compiler_compile);
+        int result;
+        synchronized (LOCK) { result = invokePPI(compiler, memAddress(source), Functions.compiler_compile); }
         String glsl = result == 0 ? memUTF8Safe(source.get(source.position())) : null;
         trace("SPIRV-Cross compile done: " + result + (glsl == null ? "" : ", " + glsl.length() + " chars, starts "
             + glsl.substring(0, Math.min(60, glsl.length())).replace('\n', ' ')));
@@ -132,19 +139,19 @@ public final class Spvc {
 
     public static int spvc_compiler_create_shader_resources(long compiler, PointerBuffer resources) {
         trace("SPIRV-Cross reflect resources");
-        return invokePPI(compiler, memAddress(resources), Functions.compiler_create_shader_resources);
+        synchronized (LOCK) { return invokePPI(compiler, memAddress(resources), Functions.compiler_create_shader_resources); }
     }
 
     public static int spvc_resources_get_resource_list_for_type(long resources, int type, PointerBuffer resource_list, PointerBuffer resource_size) {
-        return invokePPPI(resources, type, memAddress(resource_list), memAddress(resource_size), Functions.resources_get_resource_list_for_type);
+        synchronized (LOCK) { return invokePPPI(resources, type, memAddress(resource_list), memAddress(resource_size), Functions.resources_get_resource_list_for_type); }
     }
 
     public static int spvc_compiler_get_decoration(long compiler, int id, int decoration) {
-        return invokePI(compiler, id, decoration, Functions.compiler_get_decoration);
+        synchronized (LOCK) { return invokePI(compiler, id, decoration, Functions.compiler_get_decoration); }
     }
 
     public static String spvc_compiler_get_name(long compiler, int id) {
-        return memUTF8Safe(invokePP(compiler, id, Functions.compiler_get_name));
+        synchronized (LOCK) { return memUTF8Safe(invokePP(compiler, id, Functions.compiler_get_name)); }
     }
 
     public static void spvc_compiler_set_name(long compiler, int id, CharSequence argument) {
@@ -153,7 +160,7 @@ public final class Spvc {
         try {
             stack.nUTF8(argument, true);
             long argumentEncoded = stack.getPointerAddress();
-            invokePPV(compiler, id, argumentEncoded, Functions.compiler_set_name);
+            synchronized (LOCK) { invokePPV(compiler, id, argumentEncoded, Functions.compiler_set_name); }
         } finally {
             stack.setPointer(stackPointer);
         }
@@ -165,44 +172,44 @@ public final class Spvc {
         try {
             stack.nUTF8(name, true);
             long nameEncoded = stack.getPointerAddress();
-            return invokePPI(compiler, nameEncoded, model, Functions.compiler_set_entry_point);
+            synchronized (LOCK) { return invokePPI(compiler, nameEncoded, model, Functions.compiler_set_entry_point); }
         } finally {
             stack.setPointer(stackPointer);
         }
     }
 
     public static long spvc_compiler_get_type_handle(long compiler, int id) {
-        return invokePP(compiler, id, Functions.compiler_get_type_handle);
+        synchronized (LOCK) { return invokePP(compiler, id, Functions.compiler_get_type_handle); }
     }
 
     public static int spvc_compiler_get_declared_struct_size(long compiler, long struct_type, PointerBuffer size) {
         trace("SPIRV-Cross struct size");
-        return invokePPPI(compiler, struct_type, memAddress(size), Functions.compiler_get_declared_struct_size);
+        synchronized (LOCK) { return invokePPPI(compiler, struct_type, memAddress(size), Functions.compiler_get_declared_struct_size); }
     }
 
     public static boolean spvc_compiler_get_binary_offset_for_decoration(long compiler, int id, int decoration, IntBuffer word_offset) {
-        return invokePPZ(compiler, id, decoration, memAddress(word_offset), Functions.compiler_get_binary_offset_for_decoration);
+        synchronized (LOCK) { return invokePPZ(compiler, id, decoration, memAddress(word_offset), Functions.compiler_get_binary_offset_for_decoration); }
     }
 
     // ---- types ----
 
     public static int spvc_type_get_basetype(long type) {
-        return invokePI(type, Functions.type_get_basetype);
+        synchronized (LOCK) { return invokePI(type, Functions.type_get_basetype); }
     }
 
     public static int spvc_type_get_vector_size(long type) {
-        return invokePI(type, Functions.type_get_vector_size);
+        synchronized (LOCK) { return invokePI(type, Functions.type_get_vector_size); }
     }
 
     public static int spvc_type_get_num_array_dimensions(long type) {
-        return invokePI(type, Functions.type_get_num_array_dimensions);
+        synchronized (LOCK) { return invokePI(type, Functions.type_get_num_array_dimensions); }
     }
 
     public static int spvc_type_get_array_dimension(long type, int dimension) {
-        return invokePI(type, dimension, Functions.type_get_array_dimension);
+        synchronized (LOCK) { return invokePI(type, dimension, Functions.type_get_array_dimension); }
     }
 
     public static int spvc_type_get_image_dimension(long type) {
-        return invokePI(type, Functions.type_get_image_dimension);
+        synchronized (LOCK) { return invokePI(type, Functions.type_get_image_dimension); }
     }
 }

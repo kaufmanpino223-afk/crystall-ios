@@ -2,6 +2,9 @@
 #include <dlfcn.h>
 #include <os/proc.h>
 #include <errno.h>
+#include <execinfo.h>
+#include <pthread.h>
+#include <signal.h>
 #include <libgen.h>
 #include <spawn.h>
 #include <stdio.h>
@@ -30,6 +33,20 @@ BOOL validateVirtualMemorySpace(size_t size) {
     if(map == MAP_FAILED || munmap(map, size) != 0)
         return NO;
     return YES;
+}
+
+// Native code that gives up (an uncaught C++ exception such as std::bad_alloc, a failed assertion)
+// ends the app with abort(): before that, write which thread it was and the native call stack to
+// the log, so a crash inside the renderer or the shader libraries shows where it happened.
+static void logAbort(int sig) {
+    char threadName[64] = {0};
+    pthread_getname_np(pthread_self(), threadName, sizeof(threadName));
+    dprintf(STDERR_FILENO, "[Crash] abort() on thread \"%s\", native call stack:\n", threadName);
+    void *frames[64];
+    int count = backtrace(frames, 64);
+    backtrace_symbols_fd(frames, count, STDERR_FILENO);
+    signal(SIGABRT, SIG_DFL);
+    raise(SIGABRT);
 }
 
 // How much address space the app can still reserve (in MB), counted in 64 MB pieces. The pieces are
@@ -654,6 +671,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     signal(SIGBUS, SIG_DFL);
     signal(SIGILL, SIG_DFL);
     signal(SIGFPE, SIG_DFL);
+    signal(SIGABRT, logAbort);
 
     // Free split VC
     tmpRootVC = nil;
